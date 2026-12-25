@@ -56,27 +56,27 @@
     --bg-glow-1: rgba(56, 189, 248, 0.14);
     --bg-glow-2: rgba(251, 191, 36, 0.11);
 
-    --surface-card: rgba(20, 37, 68, 0.78);
-    --surface-elevated: rgba(30, 52, 92, 0.85);
+    --surface-card: rgba(9, 18, 34, 0.94);
+    --surface-elevated: rgba(46, 60, 86, 0.95);
     --surface-cell: rgba(23, 43, 77, 0.9);
     --surface-cell-hover: rgba(34, 62, 108, 0.95);
-    --surface-pill: rgba(13, 25, 48, 0.75);
+    --surface-pill: rgba(7, 14, 27, 0.94);
 
-    --border-subtle: rgba(148, 163, 184, 0.16);
-    --border-highlight: rgba(255, 255, 255, 0.22);
+    --border-subtle: rgba(222, 184, 112, 0.26);
+    --border-highlight: rgba(240, 204, 136, 0.6);
 
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-secondary: #b3bfd1;
+    --text-muted: #8593a8;
 
     /* Vibrant Player Colors */
-    --color-x: #38bdf8;
-    --color-x-glow: rgba(56, 189, 248, 0.35);
-    --color-x-soft: rgba(56, 189, 248, 0.14);
+    --color-x: #6fb3ff;
+    --color-x-glow: rgba(64, 140, 255, 0.5);
+    --color-x-soft: rgba(17, 45, 92, 0.92);
 
-    --color-o: #fbbf24;
-    --color-o-glow: rgba(251, 191, 36, 0.35);
-    --color-o-soft: rgba(251, 191, 36, 0.14);
+    --color-o: #f7c65b;
+    --color-o-glow: rgba(247, 176, 58, 0.45);
+    --color-o-soft: rgba(66, 45, 15, 0.92);
 
     --color-win: #34d399;
     --color-win-glow: rgba(52, 211, 153, 0.35);
@@ -99,26 +99,26 @@
     --bg-glow-1: rgba(2, 132, 199, 0.12);
     --bg-glow-2: rgba(245, 158, 11, 0.12);
 
-    --surface-card: rgba(255, 255, 255, 0.82);
+    --surface-card: rgba(255, 255, 255, 0.9);
     --surface-elevated: #ffffff;
     --surface-cell: #ffffff;
     --surface-cell-hover: #f8fbff;
-    --surface-pill: rgba(226, 236, 248, 0.85);
+    --surface-pill: rgba(226, 233, 243, 0.92);
 
-    --border-subtle: rgba(15, 23, 42, 0.09);
-    --border-highlight: rgba(2, 132, 199, 0.25);
+    --border-subtle: rgba(130, 92, 30, 0.28);
+    --border-highlight: rgba(130, 92, 30, 0.6);
 
     --text-primary: #0f172a;
     --text-secondary: #475569;
     --text-muted: #64748b;
 
-    --color-x: #0284c7;
-    --color-x-glow: rgba(2, 132, 199, 0.25);
-    --color-x-soft: rgba(2, 132, 199, 0.11);
+    --color-x: #1a56d6;
+    --color-x-glow: rgba(26, 86, 214, 0.3);
+    --color-x-soft: rgba(225, 235, 255, 0.95);
 
-    --color-o: #ea580c;
-    --color-o-glow: rgba(234, 88, 12, 0.25);
-    --color-o-soft: rgba(234, 88, 12, 0.11);
+    --color-o: #946200;
+    --color-o-glow: rgba(190, 130, 10, 0.3);
+    --color-o-soft: rgba(255, 243, 214, 0.95);
 
     --color-win: #059669;
     --color-win-glow: rgba(5, 150, 105, 0.25);
@@ -170,25 +170,69 @@
 }
 
 @layer components {
-  #confetti-canvas {
+  #scene {
     position: fixed;
     inset: 0;
-    width: 100dvw;
-    height: 100dvh;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-    z-index: 50;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  [data-scene="ready"] #scene {
+    opacity: 1;
   }
 
   .app-shell {
-    width: min(100%, 440px);
+    position: relative;
+    width: 100%;
     height: 100%;
-    max-height: 860px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top"
+      "controls"
+      "scores"
+      "status"
+      "board"
+      "actions";
+    justify-content: center;
     gap: clamp(0.45rem, 1.4dvh, 0.9rem);
+  }
+
+  .top-bar {
+    grid-area: top;
+  }
+
+  .controls-panel {
+    grid-area: controls;
+  }
+
+  .scoreboard {
+    grid-area: scores;
+  }
+
+  .status-banner {
+    grid-area: status;
+  }
+
+  .board-stage {
+    grid-area: board;
+  }
+
+  .bottom-bar {
+    grid-area: actions;
+  }
+
+  .top-bar,
+  .controls-panel,
+  .scoreboard,
+  .bottom-bar {
     container-type: inline-size;
-    z-index: 1;
+    justify-self: center;
+    width: min(100%, 560px);
   }
 
   /* Header / Top Bar */
@@ -229,9 +273,11 @@
   }
 
   .brand-title {
-    font-size: clamp(1.15rem, 4.5cqi, 1.4rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-family: ui-serif, "New York", Georgia, serif;
+    font-size: clamp(1.25rem, 5cqi, 1.6rem);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 6px var(--bg-primary);
   }
 
   .top-actions {
@@ -308,10 +354,6 @@
   }
 
   /* Controls & Segmented Pills */
-  .controls-panel {
-    width: 100%;
-  }
-
   .mode-form {
     display: flex;
     flex-direction: column;
@@ -321,8 +363,6 @@
   .segmented-control {
     border: 1px solid var(--border-subtle);
     background: var(--surface-pill);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border-radius: 0.85rem;
     padding: 0.22rem;
     display: grid;
@@ -396,7 +436,7 @@
   .difficulty-control:disabled,
   .mode-form:has(input[name="gameMode"][value="twoPlayer"]:checked)
     .difficulty-control {
-    opacity: 0.35;
+    opacity: 0.6;
     pointer-events: none;
     filter: grayscale(0.6);
   }
@@ -410,11 +450,9 @@
 
   .score-card {
     background: var(--surface-card);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border-subtle);
     border-radius: 0.9rem;
-    padding: clamp(0.42rem, 1.1dvh, 0.65rem) 0.65rem;
+    padding: clamp(0.42rem, 1.1dvh, 0.65rem) 0.25rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -432,7 +470,8 @@
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: clamp(0.7rem, 2.8cqi, 0.8rem);
+    white-space: nowrap;
+    font-size: clamp(0.66rem, 2.8cqi, 0.8rem);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -487,6 +526,7 @@
     border-radius: 999px;
     background: var(--surface-card);
     border: 1px solid var(--border-subtle);
+    justify-self: center;
     align-self: center;
     min-width: 210px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
@@ -545,18 +585,16 @@
 
   /* Game Board Stage & Responsive Grid */
   .board-stage {
-    flex: 1;
-    min-height: 0;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
+    container-type: size;
   }
 
   .board {
     position: relative;
-    /* Fluidly fits both iPhone portrait/landscape height and container width */
-    width: min(100%, 46dvh, 380px);
+    width: min(100%, 96cqh, 480px);
     aspect-ratio: 1 / 1;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -565,8 +603,6 @@
     padding: clamp(0.65rem, 3cqi, 1rem);
     border-radius: 1.5rem;
     background: var(--surface-card);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-board);
     container-type: inline-size;
@@ -698,6 +734,71 @@
       var(--shadow-cell);
   }
 
+  /* 3D board: scene.js builds its camera from this transform */
+  body:not([data-scene="failed"]) {
+    & .board {
+      --size: min(68cqw, 84cqh, 800px);
+      width: var(--size);
+      margin-top: calc(var(--size) * -0.09);
+      padding: 0;
+      gap: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      transform: perspective(calc(var(--size) * 3.3)) rotateX(36deg);
+    }
+
+    & .cell,
+    & .cell.highlight[data-mark] {
+      border: 0;
+      border-radius: 9%;
+      background: none;
+      box-shadow: none;
+      opacity: 1;
+      scale: 1;
+      translate: none;
+    }
+
+    & .cell::after,
+    & .mark-svg,
+    & .win-line-svg {
+      display: none;
+    }
+
+    & .cell:focus-visible {
+      outline: 4px solid #ffffff;
+      outline-offset: -8px;
+      box-shadow: inset 0 0 0 11px rgba(8, 15, 30, 0.85);
+    }
+  }
+
+  [data-scene="loading"] .board {
+    visibility: hidden;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-scene="ready"]
+      .board:not([data-game-over="true"])
+      .cell:hover:not([data-mark]) {
+      background: radial-gradient(
+        circle,
+        var(--color-x-glow) 0%,
+        transparent 62%
+      );
+    }
+
+    [data-scene="ready"]
+      .board[data-turn="O"]:not([data-game-over="true"])
+      .cell:hover:not([data-mark]) {
+      background: radial-gradient(
+        circle,
+        var(--color-o-glow) 0%,
+        transparent 62%
+      );
+    }
+  }
+
   /* Winning Strike-Through SVG Overlay */
   .win-line-svg {
     position: absolute;
@@ -735,14 +836,14 @@
   /* Bottom Bar Buttons */
   .bottom-bar {
     display: grid;
-    grid-template-columns: 1.6fr 1fr;
+    grid-template-columns: 1.25fr 1fr;
     gap: 0.65rem;
-    width: 100%;
   }
 
   .btn {
     border-radius: 0.95rem;
-    padding: clamp(0.65rem, 1.6dvh, 0.9rem) 1rem;
+    padding: clamp(0.65rem, 1.6dvh, 0.9rem) 0.6rem;
+    white-space: nowrap;
     font-size: clamp(0.88rem, 3.6cqi, 1rem);
     font-weight: 700;
     display: inline-flex;
@@ -778,17 +879,17 @@
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-    color: #ffffff;
+    background: linear-gradient(170deg, #f8dc9a 0%, #dba94c 48%, #b9822c 100%);
+    color: #2a1703;
     box-shadow:
-      0 8px 20px -4px rgba(2, 132, 199, 0.5),
-      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      0 8px 20px -6px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
   }
 
   .btn-primary:hover {
     box-shadow:
-      0 12px 24px -4px rgba(2, 132, 199, 0.65),
-      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      0 12px 24px -6px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75);
     translate: 0 -1px;
   }
 
@@ -826,46 +927,20 @@
     }
   }
 
-  /* Compact landscape adaptation for phones rotated horizontally */
-  @media (max-height: 540px) and (orientation: landscape) {
+  @media (orientation: landscape) and (min-width: 640px) {
     .app-shell {
-      width: min(100%, 760px);
-      display: grid;
-      grid-template-columns: 1fr 1.1fr;
-      grid-template-rows: auto auto auto 1fr;
-      column-gap: 1.25rem;
-      align-items: center;
-    }
-
-    .top-bar {
-      grid-column: 1;
-    }
-
-    .controls-panel {
-      grid-column: 1;
-    }
-
-    .scoreboard {
-      grid-column: 1;
-    }
-
-    .bottom-bar {
-      grid-column: 1;
-    }
-
-    .status-banner {
-      grid-column: 2;
-      grid-row: 1;
-      justify-self: center;
-    }
-
-    .board-stage {
-      grid-column: 2;
-      grid-row: 2 / span 3;
-    }
-
-    .board {
-      width: min(100%, 72dvh, 300px);
+      grid-template-columns: clamp(270px, 28vw, 340px) minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto auto auto auto 1fr;
+      grid-template-areas:
+        ". status"
+        ". board"
+        "top board"
+        "controls board"
+        "scores board"
+        "actions board"
+        ". board";
+      column-gap: clamp(0.75rem, 2vw, 1.75rem);
+      row-gap: clamp(0.45rem, 2.4dvh, 1.25rem);
     }
   }
 }

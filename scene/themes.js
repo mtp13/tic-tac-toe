@@ -1,0 +1,38 @@
+export const THEMES = {
+  dark: {
+    table: "leather",
+    pool: [0.1, 0.12, 0.17],
+    far: [0.0012, 0.002, 0.005],
+    sun: { color: 0xffdcb0, intensity: 4.2 },
+    fill: { color: 0x7fb2ff, intensity: 0.5 },
+    environment: 0.85,
+    scatter: 0.2,
+    look: { exposure: 1.05, bloom: 0.29, threshold: 1, vignette: 0.85 },
+    room: {
+      wall: [0.028, 0.032, 0.046],
+      floor: [0.075, 0.034, 0.015],
+      window: [2.1, 2.7, 3.9],
+      lamp: [34, 23, 12],
+      strip: [3.4, 2.5, 1.5],
+      bulb: [26, 15, 6],
+    },
+  },
+  light: {
+    table: "marble",
+    pool: [0.86, 0.89, 0.93],
+    far: [0.62, 0.66, 0.72],
+    sun: { color: 0xfff1dc, intensity: 2.5 },
+    fill: { color: 0xbcd8ff, intensity: 0.5 },
+    environment: 0.62,
+    scatter: 0.24,
+    look: { exposure: 0.92, bloom: 0.2, threshold: 1.7, vignette: 0.3 },
+    room: {
+      wall: [0.5, 0.55, 0.63],
+      floor: [0.3, 0.2, 0.13],
+      window: [5.2, 5.8, 6.6],
+      lamp: [30, 27, 22],
+      strip: [2.6, 2.7, 2.9],
+      bulb: [7, 6.4, 5.4],
+    },
+  },
+};

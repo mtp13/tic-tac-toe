@@ -1,8 +1,20 @@
-const CACHE_NAME = "tictactoe-cache-v1";
+const CACHE_NAME = "tictactoe-cache-v2";
 const PRECACHE_URLS = [
   "./",
   "index.html",
   "app.js",
+  "scene/board.js",
+  "scene/effects.js",
+  "scene/geometry.js",
+  "scene/materials.js",
+  "scene/passes.js",
+  "scene/pieces.js",
+  "scene/post.js",
+  "scene/scene.js",
+  "scene/shade.js",
+  "scene/textures.js",
+  "scene/themes.js",
+  "vendor/three.module.min.js",
   "style.css",
   "reset.css",
   "manifest.webmanifest",
