@@ -59,8 +59,9 @@ let labelPlayerX = null;
 let labelPlayerO = null;
 let difficultyFieldset = null;
 let themeColorMeta = null;
-let confettiCanvas = null;
-let confettiCtx = null;
+let appShell = null;
+let sceneCanvas = null;
+let scene = null;
 
 function bindDomElements() {
   boardEl = document.getElementById("board");
@@ -85,8 +86,8 @@ function bindDomElements() {
   labelPlayerO = document.getElementById("label-player-o");
   difficultyFieldset = document.getElementById("difficulty-fieldset");
   themeColorMeta = document.getElementById("theme-color-meta");
-  confettiCanvas = document.getElementById("confetti-canvas");
-  confettiCtx = confettiCanvas ? confettiCanvas.getContext("2d") : null;
+  appShell = document.querySelector(".app-shell");
+  sceneCanvas = document.getElementById("scene");
 }
 
 // Web Audio Synthesizer for tactile, zero-dependency sound effects
@@ -402,6 +403,7 @@ function startNewRound({
 
   delete boardEl.dataset.hasWinner;
   resetWinLine();
+  scene?.clear();
 
   cells.forEach((cell, idx) => {
     cell.innerHTML = "";
@@ -454,6 +456,7 @@ function commitMove(index) {
   cell.dataset.mark = currentPlayer;
   cell.setAttribute("aria-label", getCellAriaLabel(index, currentPlayer));
   cell.appendChild(createMarkSVG(currentPlayer));
+  scene?.place(index, currentPlayer);
 
   playSound(currentPlayer === PLAYER_X ? "moveX" : "moveO");
 
@@ -465,6 +468,11 @@ function commitMove(index) {
 
     winInfo.indices.forEach((i) => cells[i].classList.add("highlight"));
     drawWinLine(winInfo, currentPlayer);
+    scene?.win(
+      winInfo.indices,
+      currentPlayer,
+      gameMode === "twoPlayer" || currentPlayer === PLAYER_X,
+    );
 
     scores[currentPlayer] += 1;
     saveState();
@@ -484,9 +492,6 @@ function commitMove(index) {
     });
 
     playSound("win");
-    if (gameMode === "twoPlayer" || currentPlayer === PLAYER_X) {
-      launchConfetti(currentPlayer);
-    }
     return;
   }
 
@@ -667,76 +672,6 @@ function handleBoardKeyDown(event) {
   cells[row * 3 + col].focus();
 }
 
-// Celebratory Confetti Effect
-let confettiParticles = [];
-let confettiAnimId = null;
-
-function launchConfetti(winner) {
-  if (!confettiCanvas || !confettiCtx) return;
-  if (
-    typeof window !== "undefined" &&
-    window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return;
-  }
-
-  confettiCanvas.width = window.innerWidth;
-  confettiCanvas.height = window.innerHeight;
-
-  const palette =
-    winner === PLAYER_X
-      ? ["#38bdf8", "#0284c7", "#34d399", "#f8fafc", "#a855f7"]
-      : ["#fbbf24", "#f97316", "#34d399", "#f8fafc", "#38bdf8"];
-
-  confettiParticles = Array.from({ length: 55 }, () => ({
-    x: confettiCanvas.width * (0.25 + Math.random() * 0.5),
-    y: confettiCanvas.height * 0.45,
-    vx: (Math.random() - 0.5) * 11,
-    vy: -Math.random() * 11 - 4,
-    size: 6 + Math.random() * 6,
-    color: palette[Math.floor(Math.random() * palette.length)],
-    rotation: Math.random() * Math.PI * 2,
-    vRot: (Math.random() - 0.5) * 0.25,
-    alpha: 1,
-  }));
-
-  if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-  animateConfetti();
-}
-
-function animateConfetti() {
-  if (!confettiCanvas || !confettiCtx) return;
-  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-
-  confettiParticles.forEach((p) => {
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vy += 0.34; // gravity
-    p.vx *= 0.985;
-    p.rotation += p.vRot;
-    p.alpha -= 0.014;
-
-    if (p.alpha > 0) {
-      confettiCtx.save();
-      confettiCtx.globalAlpha = Math.max(0, p.alpha);
-      confettiCtx.translate(p.x, p.y);
-      confettiCtx.rotate(p.rotation);
-      confettiCtx.fillStyle = p.color;
-      confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-      confettiCtx.restore();
-    }
-  });
-
-  confettiParticles = confettiParticles.filter((p) => p.alpha > 0);
-  if (confettiParticles.length > 0) {
-    confettiAnimId = requestAnimationFrame(animateConfetti);
-  } else {
-    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-    confettiAnimId = null;
-  }
-}
-
 function getGameState() {
   return {
     board: [...board],
@@ -761,6 +696,29 @@ function syncThemeColor() {
     "content",
     themeCheckbox.checked ? "#eef5fc" : "#091326",
   );
+}
+
+function themeName() {
+  return themeCheckbox.checked ? "light" : "dark";
+}
+
+function loadScene() {
+  if (!sceneCanvas) return;
+  appShell.inert = true;
+  updateStatus("Loading…");
+  import("./scene/scene.js")
+    .then(({ createScene }) => {
+      scene = createScene(sceneCanvas, boardEl, themeName());
+      document.body.dataset.scene = "ready";
+    })
+    .catch((err) => {
+      console.error("The 3D board could not start:", err);
+      document.body.dataset.scene = "failed";
+    })
+    .then(() => {
+      appShell.inert = false;
+      startNewRound();
+    });
 }
 
 function syncModeControls() {
@@ -797,6 +755,7 @@ function initializeApp() {
 
   themeCheckbox.addEventListener("change", () => {
     syncThemeColor();
+    scene?.setTheme(themeName());
     saveState();
     playSound("reset");
   });
@@ -847,6 +806,7 @@ function initializeApp() {
 
   registerServiceWorker();
   startNewRound({ alternateStarter: false, playResetSound: false });
+  loadScene();
 }
 
 function registerServiceWorker() {
@@ -873,19 +833,16 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     PLAYER_X,
     PLAYER_O,
-    DIFFICULTY_STRENGTH,
     WIN_LINES,
     STORAGE_KEY,
     findWinningLine,
     isDraw,
     evaluateBoard,
-    minimax,
     findRandomMoveIndex,
     findBestMoves,
     findBestMoveIndex,
     getCellAriaLabel,
     initializeApp,
-    startNewRound,
     commitMove,
     handleCellClick,
     handleBoardKeyDown,

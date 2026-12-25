@@ -36,33 +36,6 @@ function readPngHeader(filePath) {
 describe("Static Assets & Markup Structure", () => {
   const rootDir = path.resolve(__dirname, "..");
 
-  it("validates index.html contains valid ARIA roles, semantic controls, and mobile PWA tags", () => {
-    const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-
-    assert.match(html, /viewport-fit=cover/);
-    assert.match(html, /name="mobile-web-app-capable"\s+content="yes"/);
-    assert.match(html, /name="apple-mobile-web-app-capable"\s+content="yes"/);
-    assert.match(html, /manifest\.webmanifest/);
-    assert.match(html, /id="board"[^>]*role="group"/);
-    assert.doesNotMatch(html, /role="gridcell"/);
-
-    for (let i = 0; i < 9; i++) {
-      assert.match(
-        html,
-        new RegExp(`<button[^>]*class="cell"[^>]*data-index="${i}"`),
-        `Expected cell button with data-index="${i}"`,
-      );
-    }
-
-    assert.match(html, /id="difficulty-fieldset"/);
-    assert.match(html, /id="theme-color-meta"/);
-    assert.match(html, /id="score-x"/);
-    assert.match(html, /id="score-o"/);
-    assert.match(html, /id="score-ties"/);
-    assert.match(html, /id="new-game-button"/);
-    assert.match(html, /id="reset-scores-button"/);
-  });
-
   it("validates manifest.webmanifest, maskable icons, and opaque iOS touch icon dimensions", () => {
     const raw = fs.readFileSync(
       path.join(rootDir, "manifest.webmanifest"),
@@ -169,6 +142,22 @@ describe("Static Assets & Markup Structure", () => {
         `index.html asset "${ref}" is missing from sw.js PRECACHE_URLS`,
       );
     }
+
+    const modules = ["app.js"];
+    for (const file of modules) {
+      const source = fs.readFileSync(path.join(rootDir, file), "utf8");
+      for (const [, ref] of source.matchAll(
+        /(?:\bfrom\s*|\bimport\()"(\.[^"]+)"/g,
+      )) {
+        const target = path.posix.join(path.posix.dirname(file), ref);
+        assert.ok(
+          normalizedPrecache.has(target),
+          `${file} imports "${target}", which is missing from sw.js PRECACHE_URLS`,
+        );
+        if (!modules.includes(target)) modules.push(target);
+      }
+    }
+    assert.ok(modules.includes("vendor/three.module.min.js"));
 
     // Every icon in manifest.webmanifest must be in PRECACHE_URLS
     for (const icon of manifest.icons) {

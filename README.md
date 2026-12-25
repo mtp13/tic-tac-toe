@@ -1,11 +1,13 @@
 # Tic Tac Toe
 
-A fast, modern Tic Tac Toe for phones and desktops, with a minimax AI and a
-2-player mode. It's installable as an app.
+Tic Tac Toe on a polished wood and brass board, with glass X and gold O pieces,
+for phones, tablets and desktops. It has a minimax AI and a 2-player mode, and
+it's installable as an app. The graphics are real-time 3D, drawn with a
+self-hosted copy of [three.js](https://threejs.org/).
 
 **[Play it live → mike.pullen.dev/tic-tac-toe](https://mike.pullen.dev/tic-tac-toe/)**
 
-![Screenshot of the game in its dark theme](docs/screenshot.png)
+![A wood and brass board with glass X and gold O pieces, in the dark theme](docs/screenshot.png)
 
 ## Features
 
@@ -14,7 +16,7 @@ A fast, modern Tic Tac Toe for phones and desktops, with a minimax AI and a
 - **2-player mode** for playing against a friend on the same device.
 - **Separate scores per mode:** 1-player and 2-player scores are tracked
   independently and saved in your browser.
-- **Dark and light themes.**
+- **Dark and light themes:** a leather table by lamplight, or marble by day.
 - **Keyboard play:** use the arrow keys to move around the board, and Enter or
   Space to place a mark.
 - **Installable PWA:** add it to your home screen or desktop.
@@ -46,9 +48,9 @@ The first `npm run test:e2e` run needs the browsers:
 
 ## Tech
 
-Plain HTML, CSS and JavaScript, with no framework, no runtime dependencies and
-no build step. It's deployed to [Vercel](https://vercel.com) as a static site,
-and CI runs on GitHub Actions.
+Plain HTML, CSS and JavaScript, with no framework and no build step. Runtime
+libraries are self-hosted in `vendor/`. It's deployed to
+[Vercel](https://vercel.com) as a static site, and CI runs on GitHub Actions.
 
 ## Contributing
 

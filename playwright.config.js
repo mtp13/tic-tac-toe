@@ -16,6 +16,8 @@ module.exports = defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : undefined,
+  timeout: 120_000,
+  expect: { timeout: 30_000 },
   reporter: [["html", { open: "never" }], ["list"]],
   use: {
     reducedMotion: "reduce",

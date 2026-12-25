@@ -1,8 +1,20 @@
-const CACHE_NAME = "tictactoe-cache-v1";
+const CACHE_NAME = "tictactoe-cache-v3";
 const PRECACHE_URLS = [
   "./",
   "index.html",
   "app.js",
+  "scene/board.js",
+  "scene/effects.js",
+  "scene/geometry.js",
+  "scene/materials.js",
+  "scene/passes.js",
+  "scene/pieces.js",
+  "scene/post.js",
+  "scene/scene.js",
+  "scene/shade.js",
+  "scene/textures.js",
+  "scene/themes.js",
+  "vendor/three.module.min.js",
   "style.css",
   "reset.css",
   "manifest.webmanifest",
@@ -10,6 +22,7 @@ const PRECACHE_URLS = [
   "icon-180.png",
   "icon-192.png",
   "icon-512.png",
+  "icon-maskable-512.png",
 ];
 
 if (
@@ -75,7 +88,6 @@ if (
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    CACHE_NAME,
     PRECACHE_URLS,
   };
 }

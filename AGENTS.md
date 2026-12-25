@@ -9,10 +9,9 @@ A Tic Tac Toe game for mobile and desktop, written in plain HTML, CSS and
 JavaScript. It has a minimax AI with three difficulty levels and a 2-player
 mode, and it can be installed as a PWA.
 
-- **Dev dependencies for tooling are allowed, runtime dependencies are not, and
-  there must never be a build step.** Don't add frameworks, runtime npm
-  packages, a bundler or a build pipeline unless asked.
-- The browser loads `app.js` directly as a classic `<script>`, not an ES module.
+- **There must never be a build step.** The browser loads `app.js` directly as a
+  classic `<script>`, and `app.js` imports the ES modules in `scene/`. Runtime
+  libraries are fine when they are self-hosted in `vendor/`.
 
 ## Commands
 
@@ -34,21 +33,25 @@ ref are cancelled): unit/lint checks (`npm ci`, `npm run lint`, syntax check,
 
 ## Layout
 
-| File                                    | Purpose                                                                           |
-| --------------------------------------- | --------------------------------------------------------------------------------- |
-| `index.html`                            | All markup. The 9 cells are static `<button class="cell" data-index="0-8">`.      |
-| `app.js`                                | All game logic: state, AI, sound (Web Audio), persistence, confetti, event wiring |
-| `sw.js`                                 | Service worker for offline play (precaches app shell, network-first fetch)        |
-| `style.css`                             | Styles, organised in `@layer reset, base, theme, components, utilities`           |
-| `reset.css`                             | The `reset` layer                                                                 |
-| `manifest.webmanifest`                  | PWA manifest                                                                      |
-| `favicon.png`, `icon-{180,192,512}.png` | Favicon (128×128), iOS touch icon (180×180 opaque RGB), and PWA/maskable icons    |
-| `vercel.json`, `.vercelignore`          | Security/CSP and cache headers, plus deploy exclusion list                        |
-| `tests/vercel.test.js`                  | Guards the `vercel.json` branch-deployment rule (only the default branch deploys) |
-| `tests/game.test.js`                    | Unit tests plus DOM integration tests against a hand-rolled mock DOM              |
-| `e2e/*.spec.js`, `playwright.config.js` | Real-browser Playwright E2E, offline, layout and axe accessibility tests          |
-| `e2e/csp-fixture.js`                    | Playwright fixture that applies the `vercel.json` CSP to every HTML document      |
-| `deferred-review-items.md`              | Persistent list of review findings deferred to a later PR                         |
+| File                                    | Purpose                                                                                                                                                                     |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                            | All markup. The 9 cells are static `<button class="cell" data-index="0-8">`.                                                                                                |
+| `app.js`                                | All game logic: state, AI, sound (Web Audio), persistence, event wiring                                                                                                     |
+| `scene/`                                | three.js renderer: `scene.js` (entry), `board.js`, `pieces.js`, `shade.js`, `effects.js`, `textures.js`, `geometry.js`, `materials.js`, `post.js`, `passes.js`, `themes.js` |
+| `vendor/`                               | Self-hosted three.js (one minified ES module) and its MIT license                                                                                                           |
+| `sw.js`                                 | Service worker for offline play (precaches app shell, network-first fetch)                                                                                                  |
+| `style.css`                             | Styles, organised in `@layer reset, base, theme, components, utilities`                                                                                                     |
+| `reset.css`                             | The `reset` layer                                                                                                                                                           |
+| `manifest.webmanifest`                  | PWA manifest                                                                                                                                                                |
+| `favicon.png`, `icon-{180,192,512}.png` | Favicon (128×128), iOS touch icon (180×180 opaque RGB) and PWA icons, rendered from the 3D scene                                                                            |
+| `icon-maskable-512.png`                 | The same artwork with wider margins, for Android launchers that crop icons to a shape                                                                                       |
+| `og-image.png`                          | 1200×630 link preview image, rendered from the 3D scene                                                                                                                     |
+| `vercel.json`, `.vercelignore`          | Security/CSP and cache headers, plus deploy exclusion list                                                                                                                  |
+| `tests/vercel.test.js`                  | Guards the `vercel.json` branch-deployment rule (only the default branch deploys)                                                                                           |
+| `tests/game.test.js`                    | Unit tests plus DOM integration tests against a hand-rolled mock DOM                                                                                                        |
+| `e2e/*.spec.js`, `playwright.config.js` | Real-browser Playwright E2E, offline, layout and axe accessibility tests                                                                                                    |
+| `e2e/csp-fixture.js`                    | Playwright fixture that applies the `vercel.json` CSP to every HTML document                                                                                                |
+| `deferred-review-items.md`              | Persistent list of review findings deferred to a later PR                                                                                                                   |
 
 ## How `app.js` works
 
@@ -75,6 +78,55 @@ ref are cancelled): unit/lint checks (`npm ci`, `npm run lint`, syntax check,
   the `STORAGE_KEY` key in `localStorage`, and every access is wrapped in
   try/catch. Validate saved values when loading them. If the saved format
   changes incompatibly, bump the version suffix in the key.
+
+## How `scene/` works
+
+- `app.js` reports what happened with `scene.place()`, `win()`, `clear()` and
+  `setTheme()`. The scene never changes game state.
+- **The CSS transform on `.board` is the one source of the view.** `resize()` in
+  `scene.js` reads its perspective, tilt, size and position and builds the
+  camera from them, so the HTML buttons always sit on the 3D squares. To change
+  the camera angle, change the CSS. One world unit is one square, and the
+  board's playing surface is `y = 0`. The camera only moves away from that view
+  during the intro and after a win.
+- `<body data-scene>` is `loading`, `ready` or `failed`. The whole app is
+  `inert` while loading. If WebGL can't start, `failed` shows the flat board
+  with its SVG marks and win line, which `app.js` always creates.
+- Everything is generated at load. There are no image files: `textures.js` bakes
+  the wood, leather and marble in shaders, and `geometry.js` sweeps profiles
+  into meshes.
+- The X shader in `pieces.js` follows light through the glass. Its `cross2()`
+  shape exists twice, in JavaScript for the mesh and in GLSL for the shader;
+  change both together.
+- `shade.js` draws the pieces' shadows and the light focused by the glass and
+  gold into one texture that the board and table read. The shadow map only holds
+  the board itself and is drawn once.
+- `draw()` renders in this order: piece shadows, the mirror image of the pieces
+  (layer 1) for the polished wood, the scene without glass for refraction, then
+  the full scene and `post.js` (bloom, tone mapping, grain). Colors above 1
+  glow.
+- The number of lights is fixed, because three.js recompiles its shaders when
+  the number changes. Dim an unused light to 0 instead of removing it.
+- In shaders, never give `pow()` a negative base or `smoothstep()` a first edge
+  above the second; both can differ between desktop and Apple GPUs.
+- `warmUp()` compiles every shader at half resolution during loading, then
+  switches to full resolution only if a frame draws quickly. After that,
+  `watchSpeed()` lowers the resolution on slow devices and puts it back if that
+  didn't help, as with the 30 fps cap in iOS Low Power Mode.
+- An idle board redraws at about 30 fps. With `prefers-reduced-motion`, it only
+  redraws when something changes: pieces appear in place and a win has no camera
+  move, sparks, shockwave or confetti.
+- Safari can drop the WebGL context while the game is in the background. The
+  `webglcontextrestored` handler rebuilds the generated textures.
+
+To update three.js, run this in an empty folder and copy the result over
+`vendor/three.module.min.js` (currently 0.188.0):
+
+```sh
+npm pack three@<version> && tar xzf three-*.tgz
+npx esbuild package/build/three.module.js --bundle --minify --format=esm \
+  --legal-comments=inline --outfile=three.module.min.js
+```
 
 ## Conventions
 
@@ -164,7 +216,9 @@ ref are cancelled): unit/lint checks (`npm ci`, `npm run lint`, syntax check,
 - Paths in `index.html`, `manifest.webmanifest` and `sw.js` are relative (`./`,
   `favicon.png`, etc.) rather than root-anchored with `/` so the app works both
   at a domain root and in a subfolder. **If you add or rename an asset, update
-  `index.html`, `manifest.webmanifest` and `PRECACHE_URLS` in `sw.js`.**
+  `index.html`, `manifest.webmanifest` and `PRECACHE_URLS` in `sw.js`**, and
+  bump `CACHE_NAME`. The unit tests fail if a module in `scene/` is imported but
+  not precached.
 - Security headers (strict CSP, `X-Content-Type-Options`, `Referrer-Policy`,
   `Permissions-Policy`) and cache rules (`max-age=0, must-revalidate` on
   `sw.js`, `index.html` and `manifest.webmanifest`) live in `vercel.json`. Don't
