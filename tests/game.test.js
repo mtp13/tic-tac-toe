@@ -170,6 +170,22 @@ describe("Static Assets & Markup Structure", () => {
       );
     }
 
+    const modules = ["app.js"];
+    for (const file of modules) {
+      const source = fs.readFileSync(path.join(rootDir, file), "utf8");
+      for (const [, ref] of source.matchAll(
+        /(?:\bfrom\s*|\bimport\()"(\.[^"]+)"/g,
+      )) {
+        const target = path.posix.join(path.posix.dirname(file), ref);
+        assert.ok(
+          normalizedPrecache.has(target),
+          `${file} imports "${target}", which is missing from sw.js PRECACHE_URLS`,
+        );
+        if (!modules.includes(target)) modules.push(target);
+      }
+    }
+    assert.ok(modules.includes("vendor/three.module.min.js"));
+
     // Every icon in manifest.webmanifest must be in PRECACHE_URLS
     for (const icon of manifest.icons) {
       const cleanSrc = icon.src.replace(/^\.\//, "");
