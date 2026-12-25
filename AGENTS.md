@@ -29,7 +29,11 @@ Serve the app over HTTP rather than opening it as `file://`, because the
 manifest and PWA features need it. CI (`.github/workflows/ci.yml`) runs two jobs
 on Node 22 for pull requests and pushes to `master` (superseded runs on the same
 ref are cancelled): unit/lint checks (`npm ci`, `npm run lint`, syntax check,
-`npm test`) and Playwright E2E/accessibility checks (`npm run test:e2e`).
+`npm test`) and Playwright E2E/accessibility checks (`npm run test:e2e`). On a
+push to `master`, a short `tested` job looks for a pull request run from this
+repo whose E2E job passed on the same git tree, on a branch that was up to date
+with `master`. If it finds one, the E2E job is skipped; if not, or if the lookup
+fails, E2E runs.
 
 ## Layout
 
