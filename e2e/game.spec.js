@@ -104,7 +104,7 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
     await expect(page.locator("#score-x")).toHaveText("0");
   });
 
-  test("2-player game to an X win: checks status, winning cells, win line, score, and alternating starter", async ({
+  test("2-player game to an X win: checks status, winning cells, win line, score, and alternating starter @subfolder", async ({
     page,
   }) => {
     await openGame(page);
@@ -312,7 +312,7 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
     }
   });
 
-  test("offline: service worker activates, page reloads offline, and moves work", async ({
+  test("offline: service worker activates, page reloads offline, and moves work @subfolder", async ({
     page,
     context,
   }) => {
@@ -337,7 +337,7 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
     }
   });
 
-  test("offline: uncached navigation falls back to the cached app shell", async ({
+  test("offline: uncached navigation falls back to the cached app shell @subfolder", async ({
     page,
     context,
   }) => {

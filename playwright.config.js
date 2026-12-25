@@ -34,10 +34,12 @@ module.exports = defineConfig({
     },
     {
       name: "Desktop Chromium (subfolder)",
+      grep: /@subfolder/,
       use: { ...devices["Desktop Chrome"], baseURL: SUBFOLDER_URL },
     },
     {
       name: "Mobile WebKit (subfolder)",
+      grep: /@subfolder/,
       use: { ...devices["iPhone 14"], baseURL: SUBFOLDER_URL },
     },
   ],

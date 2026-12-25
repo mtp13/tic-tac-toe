@@ -207,8 +207,9 @@ npx esbuild package/build/three.module.js --bundle --minify --format=esm \
   against the 100/day budget, so drop the entry when the branch is finished.
 - All paths must stay relative. Never use root-anchored paths (`/…`) or a
   `<base>` tag.
-- Playwright runs every test both at the root and in a `/tic-tac-toe/`
-  subfolder.
+- Playwright runs every test at the root, and only those with `@subfolder` in
+  the title in a `/tic-tac-toe/` subfolder. Add the tag to any test whose result
+  depends on the path the app is served from.
 - Headers and `.vercelignore` can only be checked with `curl` against production
   after merging, since branches are not deployed.
 - `.vercelignore` excludes `package.json`, `package-lock.json`, tests, docs and
