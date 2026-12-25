@@ -202,7 +202,7 @@ function slotGeometry() {
   return merge(parts);
 }
 
-export function createBrass(name, uniforms) {
+function createBrass(name, uniforms) {
   return patchMaterial(
     new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(0.8, 0.53, 0.25),
