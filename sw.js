@@ -88,7 +88,6 @@ if (
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    CACHE_NAME,
     PRECACHE_URLS,
   };
 }
