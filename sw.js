@@ -1,4 +1,5 @@
-const CACHE_NAME = "tictactoe-cache-v3";
+const CACHE_PREFIX = "tictactoe-cache-";
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const PRECACHE_URLS = [
   "./",
   "index.html",
@@ -45,7 +46,9 @@ if (
         .then((keys) =>
           Promise.all(
             keys
-              .filter((key) => key !== CACHE_NAME)
+              .filter(
+                (key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME,
+              )
               .map((key) => caches.delete(key)),
           ),
         )

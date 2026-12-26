@@ -2,6 +2,7 @@ const { describe, it, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const {
   PLAYER_X,
@@ -119,6 +120,27 @@ describe("Static Assets & Markup Structure", () => {
     for (const ref of refs) {
       assert.ok(!ref.startsWith("/"), `Root-anchored path: ${ref}`);
     }
+  });
+
+  it("deletes only its own old caches when sw.js activates", async () => {
+    const listeners = {};
+    const deleted = [];
+    let done;
+    vm.runInNewContext(fs.readFileSync(path.join(rootDir, "sw.js"), "utf8"), {
+      self: {
+        addEventListener: (type, listener) => (listeners[type] = listener),
+        clients: { claim() {} },
+      },
+      caches: {
+        keys: async () => ["tictactoe-cache-v1", "horas-breviary-v14"],
+        delete: async (key) => deleted.push(key),
+      },
+    });
+
+    listeners.activate({ waitUntil: (promise) => (done = promise) });
+    await done;
+
+    assert.deepEqual(deleted, ["tictactoe-cache-v1"]);
   });
 
   it("validates sw.js PRECACHE_URLS covers all index.html and manifest assets and exists on disk", () => {
