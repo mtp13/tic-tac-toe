@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "tictactoe-cache-";
-const CACHE_NAME = `${CACHE_PREFIX}v3`;
+const CACHE_NAME = `${CACHE_PREFIX}v4`;
 const PRECACHE_URLS = [
   "./",
   "index.html",
@@ -21,9 +21,6 @@ const PRECACHE_URLS = [
   "manifest.webmanifest",
   "favicon.png",
   "icon-180.png",
-  "icon-192.png",
-  "icon-512.png",
-  "icon-maskable-512.png",
 ];
 
 if (
