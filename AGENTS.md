@@ -170,6 +170,10 @@ npx esbuild package/build/three.module.js --bundle --minify --format=esm \
   HTML document. Without it the CSP-violation assertion can never fail. The
   fixture is shared with the other vanilla apps and has no game-specific code,
   so keep it identical to theirs.
+- **3D in E2E:** only tests with `@3d` in the title load `scene/scene.js` and
+  the service worker; the rest get a scene that draws nothing. Add the tag only
+  when a test needs the 3D board or offline play: drawing it in software takes
+  most of a test's time in CI.
 - **Ports:** E2E uses 4311 (root) and 4312 (`/tic-tac-toe/` subfolder); the
   other apps use their own ports. 4321 is deliberately avoided because it is
   commonly held by a manual dev server for phone testing. `reuseExistingServer`

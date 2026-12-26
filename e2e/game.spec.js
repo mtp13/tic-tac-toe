@@ -28,7 +28,12 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
   let pageErrors = [];
   let cspViolations = [];
 
-  test.beforeEach(async ({ page }) => {
+  test.use({
+    serviceWorkers: async ({ browserName: _ }, use, testInfo) =>
+      use(testInfo.tags.includes("@3d") ? "allow" : "block"),
+  });
+
+  test.beforeEach(async ({ page }, testInfo) => {
     consoleErrors = [];
     pageErrors = [];
     cspViolations = [];
@@ -51,6 +56,15 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
         );
       });
     });
+
+    if (!testInfo.tags.includes("@3d")) {
+      await page.route("**/scene/scene.js", (route) =>
+        route.fulfill({
+          contentType: "text/javascript",
+          body: "const skip = () => {}; export const createScene = () => ({ clear: skip, place: skip, win: skip, setTheme: skip });",
+        }),
+      );
+    }
   });
 
   test.afterEach(async ({ page }) => {
@@ -104,7 +118,7 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
     await expect(page.locator("#score-x")).toHaveText("0");
   });
 
-  test("2-player game to an X win: checks status, winning cells, win line, score, and alternating starter @subfolder", async ({
+  test("2-player game to an X win: checks status, winning cells, win line, score, and alternating starter @subfolder @3d", async ({
     page,
   }) => {
     await openGame(page);
@@ -273,7 +287,7 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
     );
   });
 
-  test("layout: no horizontal scroll and whole board visible at iPhone portrait and landscape sizes", async ({
+  test("layout: no horizontal scroll and whole board visible at iPhone portrait and landscape sizes @3d", async ({
     page,
   }) => {
     for (const viewport of [
@@ -312,7 +326,7 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
     }
   });
 
-  test("offline: service worker activates, page reloads offline, and moves work @subfolder", async ({
+  test("offline: service worker activates, page reloads offline, and moves work @subfolder @3d", async ({
     page,
     context,
   }) => {
@@ -337,7 +351,7 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
     }
   });
 
-  test("offline: uncached navigation falls back to the cached app shell @subfolder", async ({
+  test("offline: uncached navigation falls back to the cached app shell @subfolder @3d", async ({
     page,
     context,
   }) => {
@@ -362,7 +376,7 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
     }
   });
 
-  test("without WebGL the flat board appears and is playable", async ({
+  test("without WebGL the flat board appears and is playable @3d", async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -379,7 +393,7 @@ test.describe("Tic Tac Toe E2E & Accessibility", () => {
     consoleErrors = [];
   });
 
-  test("accessibility: axe finds no wcag2a/wcag2aa violations in dark theme, light theme, and game-over state", async ({
+  test("accessibility: axe finds no wcag2a/wcag2aa violations in dark theme, light theme, and game-over state @3d", async ({
     page,
   }) => {
     await openGame(page);
