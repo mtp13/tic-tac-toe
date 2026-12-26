@@ -143,11 +143,8 @@ describe("Static Assets & Markup Structure", () => {
     assert.deepEqual(deleted, ["tictactoe-cache-v1"]);
   });
 
-  it("validates sw.js PRECACHE_URLS covers all index.html and manifest assets and exists on disk", () => {
+  it("validates sw.js PRECACHE_URLS covers all index.html assets and exists on disk", () => {
     const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    const manifest = JSON.parse(
-      fs.readFileSync(path.join(rootDir, "manifest.webmanifest"), "utf8"),
-    );
 
     const normalizedPrecache = new Set(
       PRECACHE_URLS.map((u) => u.replace(/^\.\//, "")),
@@ -180,15 +177,6 @@ describe("Static Assets & Markup Structure", () => {
       }
     }
     assert.ok(modules.includes("vendor/three.module.min.js"));
-
-    // Every icon in manifest.webmanifest must be in PRECACHE_URLS
-    for (const icon of manifest.icons) {
-      const cleanSrc = icon.src.replace(/^\.\//, "");
-      assert.ok(
-        normalizedPrecache.has(cleanSrc),
-        `manifest icon "${icon.src}" is missing from sw.js PRECACHE_URLS`,
-      );
-    }
 
     // Every entry in PRECACHE_URLS must exist on disk
     for (const entry of PRECACHE_URLS) {

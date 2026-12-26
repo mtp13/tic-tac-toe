@@ -226,8 +226,9 @@ npx esbuild package/build/three.module.js --bundle --minify --format=esm \
   `favicon.png`, etc.) rather than root-anchored with `/` so the app works both
   at a domain root and in a subfolder. **If you add or rename an asset, update
   `index.html`, `manifest.webmanifest` and `PRECACHE_URLS` in `sw.js`**, and
-  bump `CACHE_NAME`. The unit tests fail if a module in `scene/` is imported but
-  not precached.
+  bump `CACHE_NAME`. Leave icons that only the manifest uses out of
+  `PRECACHE_URLS`, because offline play doesn't need them. The unit tests fail
+  if a module in `scene/` is imported but not precached.
 - Security headers (strict CSP, `X-Content-Type-Options`, `Referrer-Policy`,
   `Permissions-Policy`) and cache rules (`max-age=0, must-revalidate` on
   `sw.js`, `index.html` and `manifest.webmanifest`) live in `vercel.json`. Don't
